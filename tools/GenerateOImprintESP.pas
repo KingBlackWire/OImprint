@@ -1,19 +1,19 @@
 {
-  OAfterglow — SSEEdit (xEdit) Automated ESL Plugin Generator
+  OImprint — SSEEdit (xEdit) Automated ESL Plugin Generator
   -----------------------------------------------------------
-  Generates a clean, ESL-flagged OAfterglow.esp with Skyrim.esm as its ONLY
+  Generates a clean, ESL-flagged OImprint.esp with Skyrim.esm as its ONLY
   master, creating all Globals, Factions, Magic Effects, Spells, and the
   Controller Quest + PlayerAlias.
 
   Usage:
     1. Copy this file to your SSEEdit\Edit Scripts\ folder.
     2. Open SSEEdit with Skyrim.esm loaded.
-    3. Right-click Skyrim.esm -> Apply Script -> GenerateOAfterglowESP.
-    4. Save OAfterglow.esp, then open it once in Creation Kit (after compiling
-       the Papyrus scripts) to attach OAG_Controller / OAG_PlayerAlias /
-       OAG_MoodEffectScript and click "Auto-Fill All" on each script.
+    3. Right-click Skyrim.esm -> Apply Script -> GenerateOImprintESP.
+    4. Save OImprint.esp, then open it once in Creation Kit (after compiling
+       the Papyrus scripts) to attach OIM_Controller / OIM_PlayerAlias /
+       OIM_MoodEffectScript and click "Auto-Fill All" on each script.
 }
-unit GenerateOAfterglowESP;
+unit GenerateOImprintESP;
 
 var
   ModFile: IInterface;
@@ -138,9 +138,9 @@ var
 begin
   Result := 0;
 
-  ModFile := AddNewFileName('OAfterglow.esp', True);
+  ModFile := AddNewFileName('OImprint.esp', True);
   if not Assigned(ModFile) then begin
-    AddMessage('ERROR: Could not create OAfterglow.esp.');
+    AddMessage('ERROR: Could not create OImprint.esp.');
     Result := 1;
     Exit;
   end;
@@ -149,10 +149,10 @@ begin
   SetElementEditValues(ElementByIndex(ModFile, 0), 'Record Header\Record Flags\ESL', '1');
 
   // 1. Globals
-  CreateGlobal('OAG_EnableMessages', '1');
-  CreateGlobal('OAG_PlayerOnly', '1');
-  CreateGlobal('OAG_EnableArousalBridge', '1');
-  CreateGlobal('OAG_DebugLogging', '0');
+  CreateGlobal('OIM_EnableMessages', '1');
+  CreateGlobal('OIM_PlayerOnly', '1');
+  CreateGlobal('OIM_EnableArousalBridge', '1');
+  CreateGlobal('OIM_DebugLogging', '0');
 
   // 2. Factions
   ranks := TStringList.Create;
@@ -162,7 +162,7 @@ begin
     ranks.Add('Invigorated');
     ranks.Add('Playful');
     ranks.Add('Restless');
-    CreateFaction('OAG_MoodFaction', 'OAfterglow Mood', ranks);
+    CreateFaction('OIM_MoodFaction', 'OImprint Mood', ranks);
 
     ranks.Clear;
     ranks.Add('Unfamiliar');
@@ -170,7 +170,7 @@ begin
     ranks.Add('Comfortable');
     ranks.Add('Intimate');
     ranks.Add('Devoted');
-    CreateFaction('OAG_ComfortTierFaction', 'OAfterglow Comfort Tier', ranks);
+    CreateFaction('OIM_ComfortTierFaction', 'OImprint Comfort Tier', ranks);
 
     ranks.Clear;
     ranks.Add('None');
@@ -180,87 +180,87 @@ begin
     ranks.Add('Wilderness');
     ranks.Add('Dungeon');
     ranks.Add('Bathhouse');
-    CreateFaction('OAG_PreferredLocFaction', 'OAfterglow Preferred Setting', ranks);
+    CreateFaction('OIM_PreferredLocFaction', 'OImprint Preferred Setting', ranks);
   finally
     ranks.Free;
   end;
 
   // 3. Magic Effects
-  meSpeech      := CreateStatMGEF('OAG_ME_Speechcraft',  'Afterglow Poise',       'SpeechcraftMod',  'Speechcraft increased by <mag> points.');
-  meStamRegen   := CreateStatMGEF('OAG_ME_StaminaRegen', 'Renewed Vigor',         'StaminaRateMult', 'Stamina regenerates <mag>% faster.');
-  meMagRegen    := CreateStatMGEF('OAG_ME_MagickaRegen', 'Clear Mind',            'MagickaRateMult', 'Magicka regenerates <mag>% faster.');
-  meHealthRegen := CreateStatMGEF('OAG_ME_HealthRegen',  'Steady Vitality',       'HealthRateMult',  'Health regenerates <mag>% faster.');
-  me1H          := CreateStatMGEF('OAG_ME_OneHanded',    'Sharp Focus (1H)',      'OneHandedMod',    'One-handed attacks deal <mag>% more damage.');
-  me2H          := CreateStatMGEF('OAG_ME_TwoHanded',    'Sharp Focus (2H)',      'TwoHandedMod',    'Two-handed attacks deal <mag>% more damage.');
-  meMarksman    := CreateStatMGEF('OAG_ME_Marksman',     'Sharp Focus (Archery)', 'MarksmanMod',     'Bows deal <mag>% more damage.');
-  meHealthBonus := CreateStatMGEF('OAG_ME_HealthBonus',  'Invigorated Resilience','Health',          'Health increased by <mag> points.');
+  meSpeech      := CreateStatMGEF('OIM_ME_Speechcraft',  'Afterglow Poise',       'SpeechcraftMod',  'Speechcraft increased by <mag> points.');
+  meStamRegen   := CreateStatMGEF('OIM_ME_StaminaRegen', 'Renewed Vigor',         'StaminaRateMult', 'Stamina regenerates <mag>% faster.');
+  meMagRegen    := CreateStatMGEF('OIM_ME_MagickaRegen', 'Clear Mind',            'MagickaRateMult', 'Magicka regenerates <mag>% faster.');
+  meHealthRegen := CreateStatMGEF('OIM_ME_HealthRegen',  'Steady Vitality',       'HealthRateMult',  'Health regenerates <mag>% faster.');
+  me1H          := CreateStatMGEF('OIM_ME_OneHanded',    'Sharp Focus (1H)',      'OneHandedMod',    'One-handed attacks deal <mag>% more damage.');
+  me2H          := CreateStatMGEF('OIM_ME_TwoHanded',    'Sharp Focus (2H)',      'TwoHandedMod',    'Two-handed attacks deal <mag>% more damage.');
+  meMarksman    := CreateStatMGEF('OIM_ME_Marksman',     'Sharp Focus (Archery)', 'MarksmanMod',     'Bows deal <mag>% more damage.');
+  meHealthBonus := CreateStatMGEF('OIM_ME_HealthBonus',  'Invigorated Resilience','Health',          'Health increased by <mag> points.');
 
-  meTrackAfterglow := CreateScriptMGEF('OAG_ME_MoodTrack_Afterglow',   'OAG Mood Track Afterglow');
-  meTrackInvig     := CreateScriptMGEF('OAG_ME_MoodTrack_Invigorated', 'OAG Mood Track Invigorated');
-  meTrackPlayful   := CreateScriptMGEF('OAG_ME_MoodTrack_Playful',     'OAG Mood Track Playful');
-  meTrackRestless  := CreateScriptMGEF('OAG_ME_MoodTrack_Restless',    'OAG Mood Track Restless');
+  meTrackAfterglow := CreateScriptMGEF('OIM_ME_MoodTrack_Afterglow',   'OAG Mood Track Afterglow');
+  meTrackInvig     := CreateScriptMGEF('OIM_ME_MoodTrack_Invigorated', 'OAG Mood Track Invigorated');
+  meTrackPlayful   := CreateScriptMGEF('OIM_ME_MoodTrack_Playful',     'OAG Mood Track Playful');
+  meTrackRestless  := CreateScriptMGEF('OIM_ME_MoodTrack_Restless',    'OAG Mood Track Restless');
 
   // 4. Player Spells
-  sp := CreateSpell('OAG_Buff_Player_Afterglow_Base', 'Warm Afterglow');
+  sp := CreateSpell('OIM_Buff_Player_Afterglow_Base', 'Warm Afterglow');
   AddSpellEffect(sp, meSpeech, '6', '1080');
   AddSpellEffect(sp, meStamRegen, '15', '1080');
 
-  sp := CreateSpell('OAG_Buff_Player_Afterglow_Deep', 'Deep Afterglow');
+  sp := CreateSpell('OIM_Buff_Player_Afterglow_Deep', 'Deep Afterglow');
   AddSpellEffect(sp, meSpeech, '12', '1080');
   AddSpellEffect(sp, meStamRegen, '25', '1080');
 
-  sp := CreateSpell('OAG_Buff_Player_Invigorated_Base', 'Invigorated');
+  sp := CreateSpell('OIM_Buff_Player_Invigorated_Base', 'Invigorated');
   AddSpellEffect(sp, me1H, '5', '900');
   AddSpellEffect(sp, me2H, '5', '900');
   AddSpellEffect(sp, meMarksman, '5', '900');
   AddSpellEffect(sp, meStamRegen, '15', '900');
 
-  sp := CreateSpell('OAG_Buff_Player_Invigorated_Deep', 'Deeply Invigorated');
+  sp := CreateSpell('OIM_Buff_Player_Invigorated_Deep', 'Deeply Invigorated');
   AddSpellEffect(sp, me1H, '10', '900');
   AddSpellEffect(sp, me2H, '10', '900');
   AddSpellEffect(sp, meMarksman, '10', '900');
   AddSpellEffect(sp, meStamRegen, '20', '900');
 
-  sp := CreateSpell('OAG_Buff_Player_Playful_Base', 'Playful Spirits');
+  sp := CreateSpell('OIM_Buff_Player_Playful_Base', 'Playful Spirits');
   AddSpellEffect(sp, meSpeech, '6', '900');
   AddSpellEffect(sp, meMagRegen, '15', '900');
 
-  sp := CreateSpell('OAG_Buff_Player_Playful_Deep', 'High Spirits');
+  sp := CreateSpell('OIM_Buff_Player_Playful_Deep', 'High Spirits');
   AddSpellEffect(sp, meSpeech, '12', '900');
   AddSpellEffect(sp, meMagRegen, '25', '900');
 
-  sp := CreateSpell('OAG_Buff_Player_Restless', 'Lingering Restlessness');
+  sp := CreateSpell('OIM_Buff_Player_Restless', 'Lingering Restlessness');
   AddSpellEffect(sp, meStamRegen, '10', '540');
 
-  sp := CreateSpell('OAG_Buff_Player_PreferredBonus', 'In Their Element');
+  sp := CreateSpell('OIM_Buff_Player_PreferredBonus', 'In Their Element');
   AddSpellEffect(sp, meStamRegen, '10', '720');
   AddSpellEffect(sp, meMagRegen, '10', '720');
 
   // 5. NPC Spells
-  sp := CreateSpell('OAG_Buff_NPC_Afterglow', 'Companion Afterglow');
+  sp := CreateSpell('OIM_Buff_NPC_Afterglow', 'Companion Afterglow');
   AddSpellEffect(sp, meHealthRegen, '15', '1080');
   AddSpellEffect(sp, meStamRegen, '15', '1080');
   AddSpellEffect(sp, meTrackAfterglow, '0', '1080');
 
-  sp := CreateSpell('OAG_Buff_NPC_Invigorated', 'Companion Invigorated');
+  sp := CreateSpell('OIM_Buff_NPC_Invigorated', 'Companion Invigorated');
   AddSpellEffect(sp, meStamRegen, '15', '900');
   AddSpellEffect(sp, meHealthBonus, '10', '900');
   AddSpellEffect(sp, meTrackInvig, '0', '900');
 
-  sp := CreateSpell('OAG_Buff_NPC_Playful', 'Companion Playful');
+  sp := CreateSpell('OIM_Buff_NPC_Playful', 'Companion Playful');
   AddSpellEffect(sp, meMagRegen, '20', '900');
   AddSpellEffect(sp, meTrackPlayful, '0', '900');
 
-  sp := CreateSpell('OAG_Buff_NPC_Restless', 'Companion Restless');
+  sp := CreateSpell('OIM_Buff_NPC_Restless', 'Companion Restless');
   AddSpellEffect(sp, meStamRegen, '10', '540');
   AddSpellEffect(sp, meTrackRestless, '0', '540');
 
-  sp := CreateSpell('OAG_Buff_NPC_PreferredBonus', 'Companion In Their Element');
+  sp := CreateSpell('OIM_Buff_NPC_PreferredBonus', 'Companion In Their Element');
   AddSpellEffect(sp, meHealthRegen, '10', '720');
   AddSpellEffect(sp, meStamRegen, '10', '720');
 
   // 6. Controller Quest + PlayerAlias
-  qust := CreateRecord('QUST', 'OAG_ControllerQuest', 'OAfterglow Controller');
+  qust := CreateRecord('QUST', 'OIM_ControllerQuest', 'OImprint Controller');
   SetElementEditValues(qust, 'DNAM\Flags\Start Game Enabled', '1');
   SetElementEditValues(qust, 'DNAM\Priority', '50');
 
@@ -270,8 +270,8 @@ begin
   SetElementEditValues(aliasEl, 'ALID', 'PlayerAlias');
   SetElementEditValues(aliasEl, 'ALFR', '00000014');
 
-  AddMessage('SUCCESS: Generated ESL-flagged OAfterglow.esp with all records.');
-  AddMessage('Next step: Save in SSEEdit, compile Papyrus scripts, then open OAfterglow.esp in Creation Kit to attach scripts and click Auto-Fill All.');
+  AddMessage('SUCCESS: Generated ESL-flagged OImprint.esp with all records.');
+  AddMessage('Next step: Save in SSEEdit, compile Papyrus scripts, then open OImprint.esp in Creation Kit to attach scripts and click Auto-Fill All.');
 end;
 
 end.

@@ -1,18 +1,18 @@
-Scriptname OAG_Chatter Hidden
+Scriptname OIM_Chatter Hidden
 {
-    OAfterglow - Subtle, understated third-person immersion observations.
+    OImprint - Subtle, understated third-person immersion observations.
     Requires zero voice files and fires at most once per completed encounter
-    when OAG_EnableMessages is enabled (default = 1).
+    when OIM_EnableMessages is enabled (default = 1).
 }
 
 String Function GetMoodName(Int aiMood) Global
-    if aiMood == OAG_Storage.MOOD_AFTERGLOW()
+    if aiMood == OIM_Storage.MOOD_AFTERGLOW()
         return "Afterglow"
-    elseif aiMood == OAG_Storage.MOOD_INVIGORATED()
+    elseif aiMood == OIM_Storage.MOOD_INVIGORATED()
         return "Invigorated"
-    elseif aiMood == OAG_Storage.MOOD_PLAYFUL()
+    elseif aiMood == OIM_Storage.MOOD_PLAYFUL()
         return "Playful"
-    elseif aiMood == OAG_Storage.MOOD_RESTLESS()
+    elseif aiMood == OIM_Storage.MOOD_RESTLESS()
         return "Restless"
     endif
     return "Neutral"
@@ -59,7 +59,7 @@ Function ShowAftermathNote(Actor akNPC, Int aiMood, Int aiComfortTier, String as
 
     String line = ""
 
-    if aiMood == OAG_Storage.MOOD_RESTLESS()
+    if aiMood == OIM_Storage.MOOD_RESTLESS()
         if aiComfortTier >= 3
             line = PickLine( \
                 npcName + " lets out a quiet sigh, glancing back at you with unfinished intent.", \
@@ -98,7 +98,7 @@ Function ShowAftermathNote(Actor akNPC, Int aiMood, Int aiComfortTier, String as
                 npcName + " shares a knowing look — this setting clearly suits them.", \
                 npcName + " seems unusually comfortable and energized here.")
         endif
-    elseif aiMood == OAG_Storage.MOOD_AFTERGLOW()
+    elseif aiMood == OIM_Storage.MOOD_AFTERGLOW()
         if aiComfortTier >= 3
             line = PickLine( \
                 npcName + " rests a hand briefly on your arm, radiating quiet warmth.", \
@@ -110,7 +110,7 @@ Function ShowAftermathNote(Actor akNPC, Int aiMood, Int aiComfortTier, String as
                 npcName + " shares a warm, unhurried glance as the moment settles.", \
                 npcName + " takes a calm breath, a gentle ease replacing their usual guard.")
         endif
-    elseif aiMood == OAG_Storage.MOOD_INVIGORATED()
+    elseif aiMood == OIM_Storage.MOOD_INVIGORATED()
         if aiComfortTier >= 3
             line = PickLine( \
                 npcName + " checks their weapon with a fierce, confident grin.", \
@@ -122,7 +122,7 @@ Function ShowAftermathNote(Actor akNPC, Int aiMood, Int aiComfortTier, String as
                 npcName + " seems steady and sharp, adrenaline humming beneath the surface.", \
                 npcName + " steps forward with renewed vigor.")
         endif
-    elseif aiMood == OAG_Storage.MOOD_PLAYFUL()
+    elseif aiMood == OIM_Storage.MOOD_PLAYFUL()
         if abRecent
             line = PickLine( \
                 npcName + " gives you an amused sideways glance — twice in one day, after all.", \

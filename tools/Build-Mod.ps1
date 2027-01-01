@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Compiles OAfterglow Papyrus scripts and optionally packages a MO2/Vortex archive.
+    Compiles OImprint Papyrus scripts and optionally packages a MO2/Vortex archive.
 
 .EXAMPLE
     .\tools\Build-Mod.ps1 -SkyrimDir "C:\Program Files (x86)\Steam\steamapps\common\Skyrim Special Edition"
@@ -75,16 +75,16 @@ $imports += $StubsDir
 $importArg = ($imports | Select-Object -Unique) -join ";"
 
 $scripts = @(
-    "OAG_Storage.psc",
-    "OAG_ArousalBridge.psc",
-    "OAG_Chatter.psc",
-    "OAG_MoodEffectScript.psc",
-    "OAG_Controller.psc",
-    "OAG_PlayerAlias.psc",
-    "OAG_MCM.psc"
+    "OIM_Storage.psc",
+    "OIM_ArousalBridge.psc",
+    "OIM_Chatter.psc",
+    "OIM_MoodEffectScript.psc",
+    "OIM_Controller.psc",
+    "OIM_PlayerAlias.psc",
+    "OIM_MCM.psc"
 )
 
-Write-Host "Compiling OAfterglow Papyrus scripts..." -ForegroundColor Cyan
+Write-Host "Compiling OImprint Papyrus scripts..." -ForegroundColor Cyan
 foreach ($s in $scripts) {
     $srcPath = Join-Path $SourceDir $s
     Write-Host "  -> $s"
@@ -95,11 +95,11 @@ foreach ($s in $scripts) {
     }
 }
 
-Write-Host "All OAfterglow scripts compiled cleanly to $OutDir" -ForegroundColor Green
+Write-Host "All OImprint scripts compiled cleanly to $OutDir" -ForegroundColor Green
 
 if ($Package) {
     New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
-    $zipPath = Join-Path $DistDir "OAfterglow-v0.1.0.zip"
+    $zipPath = Join-Path $DistDir "OImprint-v0.3.0.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
     $stage = Join-Path $DistDir "stage"
@@ -107,18 +107,18 @@ if ($Package) {
     New-Item -ItemType Directory -Force -Path (Join-Path $stage "Scripts") | Out-Null
     New-Item -ItemType Directory -Force -Path (Join-Path $stage "Source\Scripts") | Out-Null
 
-    Copy-Item (Join-Path $OutDir "OAG_*.pex") (Join-Path $stage "Scripts\")
-    Copy-Item (Join-Path $SourceDir "OAG_*.psc") (Join-Path $stage "Source\Scripts\")
+    Copy-Item (Join-Path $OutDir "OIM_*.pex") (Join-Path $stage "Scripts\")
+    Copy-Item (Join-Path $SourceDir "OIM_*.psc") (Join-Path $stage "Source\Scripts\")
     $mcmDir = Join-Path $RepoRoot "Data\MCM"
     if (Test-Path $mcmDir) {
         Copy-Item -Recurse $mcmDir (Join-Path $stage "MCM")
     }
 
-    $espPath = Join-Path $RepoRoot "Data\OAfterglow.esp"
+    $espPath = Join-Path $RepoRoot "Data\OImprint.esp"
     if (Test-Path $espPath) {
         Copy-Item $espPath $stage
     } else {
-        Write-Warning "Data\OAfterglow.esp not found yet — generate it via tools\GenerateOAfterglowESP.pas first to include it in the archive."
+        Write-Warning "Data\OImprint.esp not found yet — generate it via tools\GenerateOImprintESP.pas first to include it in the archive."
     }
 
     Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zipPath

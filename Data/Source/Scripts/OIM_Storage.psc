@@ -1,8 +1,8 @@
-Scriptname OAG_Storage Hidden
+Scriptname OIM_Storage Hidden
 {
-    OAfterglow - SKSE Cosave Storage Manager (PapyrusUtil / StorageUtil).
+    OImprint - SKSE Cosave Storage Manager (PapyrusUtil / StorageUtil).
     All persistent per-NPC memory and transient thread snapshots live in
-    the SKSE cosave under the strict "OAG_" prefix - zero .ess script bloat.
+    the SKSE cosave under the strict "OIM_" prefix - zero .ess script bloat.
 }
 
 ; =============================================================================
@@ -37,14 +37,14 @@ Function RegisterTrackedNPC(Actor akNPC) Global
     if !akNPC
         return
     endif
-    StorageUtil.FormListAdd(None, "OAG_TrackedNPCs", akNPC, false)
+    StorageUtil.FormListAdd(None, "OIM_TrackedNPCs", akNPC, false)
 EndFunction
 
 Int Function GetTotalEncounters(Actor akNPC) Global
     if !akNPC
         return 0
     endif
-    return StorageUtil.GetIntValue(akNPC, "OAG_TotalEncounters", 0)
+    return StorageUtil.GetIntValue(akNPC, "OIM_TotalEncounters", 0)
 EndFunction
 
 Int Function IncrementEncounters(Actor akNPC) Global
@@ -52,14 +52,14 @@ Int Function IncrementEncounters(Actor akNPC) Global
         return 0
     endif
     RegisterTrackedNPC(akNPC)
-    return StorageUtil.AdjustIntValue(akNPC, "OAG_TotalEncounters", 1)
+    return StorageUtil.AdjustIntValue(akNPC, "OIM_TotalEncounters", 1)
 EndFunction
 
 Float Function GetLastTimestamp(Actor akNPC) Global
     if !akNPC
         return 0.0
     endif
-    return StorageUtil.GetFloatValue(akNPC, "OAG_LastTimestamp", 0.0)
+    return StorageUtil.GetFloatValue(akNPC, "OIM_LastTimestamp", 0.0)
 EndFunction
 
 Float Function GetDaysSinceLastEncounter(Actor akNPC) Global
@@ -86,7 +86,7 @@ Float Function GetRawComfortScore(Actor akNPC) Global
     if !akNPC
         return 0.0
     endif
-    return StorageUtil.GetFloatValue(akNPC, "OAG_ComfortScore", 0.0)
+    return StorageUtil.GetFloatValue(akNPC, "OIM_ComfortScore", 0.0)
 EndFunction
 
 ; Lazily applies gentle decay if > graceDays in-game days passed since last encounter.
@@ -138,7 +138,7 @@ Int Function GetComfortTier(Actor akNPC) Global
     if !akNPC
         return 0
     endif
-    return StorageUtil.GetIntValue(akNPC, "OAG_ComfortTier", 0)
+    return StorageUtil.GetIntValue(akNPC, "OIM_ComfortTier", 0)
 EndFunction
 
 Int Function UpdateComfortAndTimestamp(Actor akNPC, Float afDelta, Bool abEnableDecay = true, Float afGraceDays = 14.0) Global
@@ -156,9 +156,9 @@ Int Function UpdateComfortAndTimestamp(Actor akNPC, Float afDelta, Bool abEnable
     endif
 
     Int tier = ScoreToComfortTier(updated)
-    StorageUtil.SetFloatValue(akNPC, "OAG_ComfortScore", updated)
-    StorageUtil.SetIntValue(akNPC, "OAG_ComfortTier", tier)
-    StorageUtil.SetFloatValue(akNPC, "OAG_LastTimestamp", Utility.GetCurrentGameTime())
+    StorageUtil.SetFloatValue(akNPC, "OIM_ComfortScore", updated)
+    StorageUtil.SetIntValue(akNPC, "OIM_ComfortTier", tier)
+    StorageUtil.SetFloatValue(akNPC, "OIM_LastTimestamp", Utility.GetCurrentGameTime())
     return tier
 EndFunction
 
@@ -167,30 +167,30 @@ Function SetLastOutcome(Actor akNPC, Int aiMood, String asLocCat, String asTone)
         return
     endif
     RegisterTrackedNPC(akNPC)
-    StorageUtil.SetIntValue(akNPC, "OAG_LastMood", aiMood)
-    StorageUtil.SetStringValue(akNPC, "OAG_LastLocationCat", asLocCat)
-    StorageUtil.SetStringValue(akNPC, "OAG_RecentTone", asTone)
+    StorageUtil.SetIntValue(akNPC, "OIM_LastMood", aiMood)
+    StorageUtil.SetStringValue(akNPC, "OIM_LastLocationCat", asLocCat)
+    StorageUtil.SetStringValue(akNPC, "OIM_RecentTone", asTone)
 EndFunction
 
 Int Function GetLastMood(Actor akNPC) Global
     if !akNPC
         return 0
     endif
-    return StorageUtil.GetIntValue(akNPC, "OAG_LastMood", 0)
+    return StorageUtil.GetIntValue(akNPC, "OIM_LastMood", 0)
 EndFunction
 
 String Function GetLastLocationCategory(Actor akNPC) Global
     if !akNPC
         return ""
     endif
-    return StorageUtil.GetStringValue(akNPC, "OAG_LastLocationCat", "")
+    return StorageUtil.GetStringValue(akNPC, "OIM_LastLocationCat", "")
 EndFunction
 
 String Function GetRecentTone(Actor akNPC) Global
     if !akNPC
         return ""
     endif
-    return StorageUtil.GetStringValue(akNPC, "OAG_RecentTone", "")
+    return StorageUtil.GetStringValue(akNPC, "OIM_RecentTone", "")
 EndFunction
 
 ; =============================================================================
@@ -247,11 +247,11 @@ String Function GetOrInitPreferredLocation(Actor akNPC) Global
     if !akNPC
         return "Inn"
     endif
-    String pref = StorageUtil.GetStringValue(akNPC, "OAG_PreferredLocation", "")
+    String pref = StorageUtil.GetStringValue(akNPC, "OIM_PreferredLocation", "")
     if pref == ""
         pref = SeedPreferredLocation(akNPC)
         RegisterTrackedNPC(akNPC)
-        StorageUtil.SetStringValue(akNPC, "OAG_PreferredLocation", pref)
+        StorageUtil.SetStringValue(akNPC, "OIM_PreferredLocation", pref)
     endif
     return pref
 EndFunction
@@ -266,20 +266,20 @@ String Function RecordLocationAndUpdatePreference(Actor akNPC, String asLocCat, 
     RegisterTrackedNPC(akNPC)
 
     String currentPref = GetOrInitPreferredLocation(akNPC)
-    StorageUtil.StringListAdd(akNPC, "OAG_RecentLocations", asLocCat, true)
+    StorageUtil.StringListAdd(akNPC, "OIM_RecentLocations", asLocCat, true)
 
     ; Trim rolling window to last 5 entries
-    Int count = StorageUtil.StringListCount(akNPC, "OAG_RecentLocations")
+    Int count = StorageUtil.StringListCount(akNPC, "OIM_RecentLocations")
     while count > 5
-        StorageUtil.StringListRemoveAt(akNPC, "OAG_RecentLocations", 0)
-        count = StorageUtil.StringListCount(akNPC, "OAG_RecentLocations")
+        StorageUtil.StringListRemoveAt(akNPC, "OIM_RecentLocations", 0)
+        count = StorageUtil.StringListCount(akNPC, "OIM_RecentLocations")
     endwhile
 
     if abPositive && asLocCat != currentPref
         Int matches = 0
         Int idx = 0
         while idx < count
-            if StorageUtil.StringListGet(akNPC, "OAG_RecentLocations", idx) == asLocCat
+            if StorageUtil.StringListGet(akNPC, "OIM_RecentLocations", idx) == asLocCat
                 matches += 1
             endif
             idx += 1
@@ -287,7 +287,7 @@ String Function RecordLocationAndUpdatePreference(Actor akNPC, String asLocCat, 
 
         if matches >= 3
             currentPref = asLocCat
-            StorageUtil.SetStringValue(akNPC, "OAG_PreferredLocation", currentPref)
+            StorageUtil.SetStringValue(akNPC, "OIM_PreferredLocation", currentPref)
         endif
     endif
 
@@ -299,7 +299,7 @@ EndFunction
 ; =============================================================================
 
 String Function ThreadPrefix(Int aiThreadID) Global
-    return "OAG_Th_" + aiThreadID + "_"
+    return "OIM_Th_" + aiThreadID + "_"
 EndFunction
 
 Function InitThreadCache(Int aiThreadID, Actor[] akActors, String asLocCat) Global
@@ -396,13 +396,13 @@ EndFunction
 ; =============================================================================
 
 Int Function PurgeAll(Faction akMoodFaction, Faction akComfortFaction, Faction akPrefLocFaction) Global
-    Int count = StorageUtil.FormListCount(None, "OAG_TrackedNPCs")
+    Int count = StorageUtil.FormListCount(None, "OIM_TrackedNPCs")
     Int cleared = 0
     Int i = 0
     while i < count
-        Actor npc = StorageUtil.FormListGet(None, "OAG_TrackedNPCs", i) as Actor
+        Actor npc = StorageUtil.FormListGet(None, "OIM_TrackedNPCs", i) as Actor
         if npc
-            StorageUtil.ClearAllObjPrefix(npc, "OAG_")
+            StorageUtil.ClearAllObjPrefix(npc, "OIM_")
             if akMoodFaction
                 npc.RemoveFromFaction(akMoodFaction)
             endif
@@ -416,6 +416,6 @@ Int Function PurgeAll(Faction akMoodFaction, Faction akComfortFaction, Faction a
         endif
         i += 1
     endwhile
-    StorageUtil.ClearAllObjPrefix(None, "OAG_")
+    StorageUtil.ClearAllObjPrefix(None, "OIM_")
     return cleared
 EndFunction

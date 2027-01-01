@@ -1,6 +1,6 @@
-Scriptname OAG_ArousalBridge Hidden
+Scriptname OIM_ArousalBridge Hidden
 {
-    OAfterglow - Soft integration bridge for OSL Aroused (OSLAroused.esp).
+    OImprint - Soft integration bridge for OSL Aroused (OSLAroused.esp).
     Detects OSL Aroused dynamically at runtime without adding an ESP master
     dependency. If OSL Aroused is not installed, all calls are silent no-ops.
 }
@@ -24,25 +24,25 @@ Function ApplyAftermathArousal(Actor akActor, Int aiMood, Int aiComfortTier, Boo
     endif
 
     Float delta = 0.0
-    if aiMood == OAG_Storage.MOOD_AFTERGLOW()
+    if aiMood == OIM_Storage.MOOD_AFTERGLOW()
         ; Calm, content afterglow settles arousal gently (softer drop at Devoted tier)
         if aiComfortTier >= 4
             delta = -4.0
         else
             delta = -8.0
         endif
-    elseif aiMood == OAG_Storage.MOOD_INVIGORATED()
+    elseif aiMood == OIM_Storage.MOOD_INVIGORATED()
         ; Passionate aftermath leaves a subtle energized warmth
         delta = 3.0
-    elseif aiMood == OAG_Storage.MOOD_PLAYFUL()
+    elseif aiMood == OIM_Storage.MOOD_PLAYFUL()
         ; Playful mood keeps a light spark alive
         delta = 5.0
-    elseif aiMood == OAG_Storage.MOOD_RESTLESS()
+    elseif aiMood == OIM_Storage.MOOD_RESTLESS()
         ; Interrupted / no-climax encounter leaves lingering restlessness
         delta = 14.0
     endif
 
-    if abPreferredLoc && aiMood != OAG_Storage.MOOD_RESTLESS()
+    if abPreferredLoc && aiMood != OIM_Storage.MOOD_RESTLESS()
         delta += 4.0
     endif
 

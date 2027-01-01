@@ -1,6 +1,6 @@
-Scriptname OAG_Controller extends Quest
+Scriptname OIM_Controller extends Quest
 {
-    OAfterglow - Main Event-Driven Controller Quest.
+    OImprint - Main Event-Driven Controller Quest.
     Listens exclusively to OStim Standalone ModEvents:
       - ostim_thread_start
       - ostim_thread_scenechanged
@@ -13,77 +13,77 @@ Scriptname OAG_Controller extends Quest
 ; PROPERTIES — FACTIONS (Readable by Dialogue Mods, Mantella, CHIM, Conditions)
 ; =============================================================================
 
-Faction Property OAG_MoodFaction Auto
+Faction Property OIM_MoodFaction Auto
 {Rank 0=Neutral, 1=Afterglow, 2=Invigorated, 3=Playful, 4=Restless}
 
-Faction Property OAG_ComfortTierFaction Auto
+Faction Property OIM_ComfortTierFaction Auto
 {Rank 0=Unfamiliar, 1=Acquainted, 2=Comfortable, 3=Intimate, 4=Devoted}
 
-Faction Property OAG_PreferredLocFaction Auto
+Faction Property OIM_PreferredLocFaction Auto
 {Rank 1=Home, 2=Inn, 3=City, 4=Wilderness, 5=Dungeon, 6=Bathhouse}
 
 ; =============================================================================
 ; PROPERTIES — CONFIG GLOBALS (Synced by MCM Helper & console-tunable)
 ; =============================================================================
 
-GlobalVariable Property OAG_EnableBuffs Auto
+GlobalVariable Property OIM_EnableBuffs Auto
 {1 = apply timed aftermath buffs (default), 0 = memory/factions/chatter only}
 
-GlobalVariable Property OAG_EnableMessages Auto
+GlobalVariable Property OIM_EnableMessages Auto
 {1 = show subtle third-person aftermath flavor notes (default), 0 = silent}
 
-GlobalVariable Property OAG_PlayerOnly Auto
+GlobalVariable Property OIM_PlayerOnly Auto
 {1 = only track threads involving the Player (default), 0 = include NPC-only threads}
 
-GlobalVariable Property OAG_EnablePrefLocBonus Auto
+GlobalVariable Property OIM_EnablePrefLocBonus Auto
 {1 = enable preferred location bonus & organic adaptation (default), 0 = disable}
 
-GlobalVariable Property OAG_ComfortGainMult Auto
+GlobalVariable Property OIM_ComfortGainMult Auto
 {Multiplier on comfort progression gain (default 1.0)}
 
-GlobalVariable Property OAG_EnableDecay Auto
+GlobalVariable Property OIM_EnableDecay Auto
 {1 = enable lazy comfort decay after grace days (default), 0 = never decay}
 
-GlobalVariable Property OAG_DecayGraceDays Auto
+GlobalVariable Property OIM_DecayGraceDays Auto
 {In-game days apart before comfort gently cools off (default 14)}
 
-GlobalVariable Property OAG_RecentCooldownHours Auto
+GlobalVariable Property OIM_RecentCooldownHours Auto
 {Hours window for diminishing returns & recent-encounter chatter (default 24.0)}
 
-GlobalVariable Property OAG_EnableArousalBridge Auto
+GlobalVariable Property OIM_EnableArousalBridge Auto
 {1 = nudge OSL Aroused when installed (default), 0 = disable arousal bridge}
 
-GlobalVariable Property OAG_ArousalMult Auto
+GlobalVariable Property OIM_ArousalMult Auto
 {Multiplier on OSL Aroused aftermath nudges (default 1.0)}
 
-GlobalVariable Property OAG_DebugLogging Auto
+GlobalVariable Property OIM_DebugLogging Auto
 {0 = off (default), 1 = trace diagnostic lines to Papyrus log}
 
 ; =============================================================================
 ; PROPERTIES — PLAYER TIMED BUFF SPELLS (Base = Tier 0-1, Deep = Tier 2-4)
 ; =============================================================================
 
-Spell Property OAG_Buff_Player_Afterglow_Base Auto
-Spell Property OAG_Buff_Player_Afterglow_Deep Auto
+Spell Property OIM_Buff_Player_Afterglow_Base Auto
+Spell Property OIM_Buff_Player_Afterglow_Deep Auto
 
-Spell Property OAG_Buff_Player_Invigorated_Base Auto
-Spell Property OAG_Buff_Player_Invigorated_Deep Auto
+Spell Property OIM_Buff_Player_Invigorated_Base Auto
+Spell Property OIM_Buff_Player_Invigorated_Deep Auto
 
-Spell Property OAG_Buff_Player_Playful_Base Auto
-Spell Property OAG_Buff_Player_Playful_Deep Auto
+Spell Property OIM_Buff_Player_Playful_Base Auto
+Spell Property OIM_Buff_Player_Playful_Deep Auto
 
-Spell Property OAG_Buff_Player_Restless Auto
-Spell Property OAG_Buff_Player_PreferredBonus Auto
+Spell Property OIM_Buff_Player_Restless Auto
+Spell Property OIM_Buff_Player_PreferredBonus Auto
 
 ; =============================================================================
-; PROPERTIES — NPC TIMED BUFF SPELLS (Also drive OAG_MoodEffectScript expiry)
+; PROPERTIES — NPC TIMED BUFF SPELLS (Also drive OIM_MoodEffectScript expiry)
 ; =============================================================================
 
-Spell Property OAG_Buff_NPC_Afterglow Auto
-Spell Property OAG_Buff_NPC_Invigorated Auto
-Spell Property OAG_Buff_NPC_Playful Auto
-Spell Property OAG_Buff_NPC_Restless Auto
-Spell Property OAG_Buff_NPC_PreferredBonus Auto
+Spell Property OIM_Buff_NPC_Afterglow Auto
+Spell Property OIM_Buff_NPC_Invigorated Auto
+Spell Property OIM_Buff_NPC_Playful Auto
+Spell Property OIM_Buff_NPC_Restless Auto
+Spell Property OIM_Buff_NPC_PreferredBonus Auto
 
 ; =============================================================================
 ; PROPERTIES — VANILLA LOCATION KEYWORDS (For clean setting classification)
@@ -119,7 +119,7 @@ EndEvent
 
 Function Maintenance()
     _playerRef = Game.GetPlayer()
-    _hasOSLAroused = OAG_ArousalBridge.IsOSLArousedInstalled()
+    _hasOSLAroused = OIM_ArousalBridge.IsOSLArousedInstalled()
 
     UnregisterForAllModEvents()
     RegisterForModEvent("ostim_thread_start", "OnOStimThreadStart")
@@ -131,8 +131,8 @@ Function Maintenance()
 EndFunction
 
 Function Log(String asMsg)
-    if OAG_DebugLogging && OAG_DebugLogging.GetValueInt() != 0
-        Debug.Trace("[OAfterglow] " + asMsg)
+    if OIM_DebugLogging && OIM_DebugLogging.GetValueInt() != 0
+        Debug.Trace("[OImprint] " + asMsg)
     endif
 EndFunction
 
@@ -154,7 +154,7 @@ Event OnOStimThreadStart(String asEventName, String asStrArg, Float afThreadID, 
     endif
 
     String locCat = ClassifyLocation(anchor)
-    OAG_Storage.InitThreadCache(threadID, actors, locCat)
+    OIM_Storage.InitThreadCache(threadID, actors, locCat)
     Log("Thread " + threadID + " started at " + locCat)
 EndEvent
 
@@ -165,13 +165,13 @@ Event OnOStimSceneChanged(String asEventName, String asSceneID, Float afThreadID
     endif
 
     ; Only record tone if we are actively tracking this thread
-    Actor[] cached = OAG_Storage.GetCachedThreadActors(threadID)
+    Actor[] cached = OIM_Storage.GetCachedThreadActors(threadID)
     if !cached || cached.Length == 0
         return
     endif
 
     String bucket = ClassifySceneTone(asSceneID)
-    OAG_Storage.RecordThreadTone(threadID, bucket)
+    OIM_Storage.RecordThreadTone(threadID, bucket)
 EndEvent
 
 Event OnOStimActorOrgasm(String asEventName, String asSceneID, Float afThreadID, Form akSender)
@@ -181,12 +181,12 @@ Event OnOStimActorOrgasm(String asEventName, String asSceneID, Float afThreadID,
         return
     endif
 
-    Actor[] cached = OAG_Storage.GetCachedThreadActors(threadID)
+    Actor[] cached = OIM_Storage.GetCachedThreadActors(threadID)
     if !cached || cached.Length == 0
         return
     endif
 
-    OAG_Storage.RecordThreadOrgasm(threadID, orgasmed)
+    OIM_Storage.RecordThreadOrgasm(threadID, orgasmed)
 EndEvent
 
 Event OnOStimThreadEnd(String asEventName, String asJson, Float afThreadID, Form akSender)
@@ -199,27 +199,27 @@ Event OnOStimThreadEnd(String asEventName, String asJson, Float afThreadID, Form
         actors = OJSON.GetActors(asJson)
     endif
     if !actors || actors.Length == 0
-        actors = OAG_Storage.GetCachedThreadActors(threadID)
+        actors = OIM_Storage.GetCachedThreadActors(threadID)
     endif
 
     if !actors || actors.Length == 0
-        OAG_Storage.ClearThreadCache(threadID)
+        OIM_Storage.ClearThreadCache(threadID)
         return
     endif
 
     Bool playerInvolved = ContainsActor(actors, _playerRef)
     if IsPlayerOnlyEnabled() && !playerInvolved
-        OAG_Storage.ClearThreadCache(threadID)
+        OIM_Storage.ClearThreadCache(threadID)
         return
     endif
 
-    String locCat = OAG_Storage.GetCachedThreadLocCat(threadID)
-    String dominantTone = OAG_Storage.GetDominantThreadTone(threadID)
+    String locCat = OIM_Storage.GetCachedThreadLocCat(threadID)
+    String dominantTone = OIM_Storage.GetDominantThreadTone(threadID)
 
     ; Track best/primary partner for the Player's unified buff & single flavor note
     Actor primaryNPC = None
     Int primaryTier = -1
-    Int primaryMood = OAG_Storage.MOOD_AFTERGLOW()
+    Int primaryMood = OIM_Storage.MOOD_AFTERGLOW()
     Bool primaryPrefLoc = false
     Bool primaryTierUp = false
     Bool primaryRecent = false
@@ -236,14 +236,14 @@ Event OnOStimThreadEnd(String asEventName, String asJson, Float afThreadID, Form
     while i < actors.Length
         Actor member = actors[i]
         if member && member != _playerRef && !member.IsDead()
-            Int npcClimax = OAG_Storage.GetThreadOrgasmCount(threadID, member)
-            Bool wasRecent = (recentHours > 0.0) && OAG_Storage.WasRecentEncounter(member, recentHours)
-            Int oldTier = OAG_Storage.GetComfortTier(member)
-            String prefLoc = OAG_Storage.GetOrInitPreferredLocation(member)
+            Int npcClimax = OIM_Storage.GetThreadOrgasmCount(threadID, member)
+            Bool wasRecent = (recentHours > 0.0) && OIM_Storage.WasRecentEncounter(member, recentHours)
+            Int oldTier = OIM_Storage.GetComfortTier(member)
+            String prefLoc = OIM_Storage.GetOrInitPreferredLocation(member)
             Bool inPrefLoc = prefBonusEnabled && (locCat == prefLoc)
 
             Int resolvedMood = ResolveMood(npcClimax, dominantTone, locCat)
-            Bool positive = (resolvedMood != OAG_Storage.MOOD_RESTLESS())
+            Bool positive = (resolvedMood != OIM_Storage.MOOD_RESTLESS())
             String storedTone = dominantTone
             if !positive
                 storedTone = "Unfinished"
@@ -265,13 +265,13 @@ Event OnOStimThreadEnd(String asEventName, String asJson, Float afThreadID, Form
             endif
             comfortGain *= comfortMult
 
-            OAG_Storage.IncrementEncounters(member)
-            Int newTier = OAG_Storage.UpdateComfortAndTimestamp(member, comfortGain, decayEnabled, decayGrace)
+            OIM_Storage.IncrementEncounters(member)
+            Int newTier = OIM_Storage.UpdateComfortAndTimestamp(member, comfortGain, decayEnabled, decayGrace)
             String updatedPref = prefLoc
             if prefBonusEnabled
-                updatedPref = OAG_Storage.RecordLocationAndUpdatePreference(member, locCat, positive)
+                updatedPref = OIM_Storage.RecordLocationAndUpdatePreference(member, locCat, positive)
             endif
-            OAG_Storage.SetLastOutcome(member, resolvedMood, locCat, storedTone)
+            OIM_Storage.SetLastOutcome(member, resolvedMood, locCat, storedTone)
 
             ; Sync exposed Factions for dialogue / AI / condition interoperability
             SyncNPCFactions(member, resolvedMood, newTier, updatedPref)
@@ -283,7 +283,7 @@ Event OnOStimThreadEnd(String asEventName, String asJson, Float afThreadID, Form
 
             ; Optional OSL Aroused soft nudge
             if IsArousalBridgeEnabled()
-                OAG_ArousalBridge.ApplyAftermathArousal(member, resolvedMood, newTier, inPrefLoc, _hasOSLAroused, arousalMult)
+                OIM_ArousalBridge.ApplyAftermathArousal(member, resolvedMood, newTier, inPrefLoc, _hasOSLAroused, arousalMult)
             endif
 
             ; Select primary partner (highest comfort tier) for Player buff & chatter
@@ -308,16 +308,16 @@ Event OnOStimThreadEnd(String asEventName, String asJson, Float afThreadID, Form
         endif
 
         if IsArousalBridgeEnabled()
-            OAG_ArousalBridge.ApplyAftermathArousal(_playerRef, primaryMood, primaryTier, primaryPrefLoc, _hasOSLAroused, arousalMult)
+            OIM_ArousalBridge.ApplyAftermathArousal(_playerRef, primaryMood, primaryTier, primaryPrefLoc, _hasOSLAroused, arousalMult)
         endif
 
         if AreMessagesEnabled()
-            OAG_Chatter.ShowAftermathNote(primaryNPC, primaryMood, primaryTier, locCat, primaryPrefLoc, primaryTierUp, primaryRecent)
+            OIM_Chatter.ShowAftermathNote(primaryNPC, primaryMood, primaryTier, locCat, primaryPrefLoc, primaryTierUp, primaryRecent)
         endif
     endif
 
     ; Immediately wipe transient thread cache so zero residue remains
-    OAG_Storage.ClearThreadCache(threadID)
+    OIM_Storage.ClearThreadCache(threadID)
 EndEvent
 
 ; =============================================================================
@@ -326,26 +326,26 @@ EndEvent
 
 Int Function ResolveMood(Int aiNPCClimax, String asTone, String asLocCat)
     if aiNPCClimax <= 0
-        return OAG_Storage.MOOD_RESTLESS()
+        return OIM_Storage.MOOD_RESTLESS()
     endif
 
     if asTone == "Passionate"
-        return OAG_Storage.MOOD_INVIGORATED()
+        return OIM_Storage.MOOD_INVIGORATED()
     elseif asTone == "Playful"
-        return OAG_Storage.MOOD_PLAYFUL()
+        return OIM_Storage.MOOD_PLAYFUL()
     elseif asTone == "Tender"
         ; Context nudges for balanced/tender scenes
         if asLocCat == "Dungeon" || asLocCat == "Wilderness"
-            return OAG_Storage.MOOD_INVIGORATED()
+            return OIM_Storage.MOOD_INVIGORATED()
         elseif asLocCat == "Inn" || asLocCat == "City"
             if Utility.RandomInt(0, 2) == 0
-                return OAG_Storage.MOOD_PLAYFUL()
+                return OIM_Storage.MOOD_PLAYFUL()
             endif
         endif
-        return OAG_Storage.MOOD_AFTERGLOW()
+        return OIM_Storage.MOOD_AFTERGLOW()
     endif
 
-    return OAG_Storage.MOOD_AFTERGLOW()
+    return OIM_Storage.MOOD_AFTERGLOW()
 EndFunction
 
 String Function ClassifyLocation(Actor akAnchor)
@@ -422,14 +422,14 @@ Function SyncNPCFactions(Actor akNPC, Int aiMood, Int aiTier, String asPrefLoc)
     if !akNPC
         return
     endif
-    if OAG_MoodFaction
-        akNPC.SetFactionRank(OAG_MoodFaction, aiMood)
+    if OIM_MoodFaction
+        akNPC.SetFactionRank(OIM_MoodFaction, aiMood)
     endif
-    if OAG_ComfortTierFaction
-        akNPC.SetFactionRank(OAG_ComfortTierFaction, aiTier)
+    if OIM_ComfortTierFaction
+        akNPC.SetFactionRank(OIM_ComfortTierFaction, aiTier)
     endif
-    if OAG_PreferredLocFaction
-        akNPC.SetFactionRank(OAG_PreferredLocFaction, OAG_Storage.LocationCategoryToRank(asPrefLoc))
+    if OIM_PreferredLocFaction
+        akNPC.SetFactionRank(OIM_PreferredLocFaction, OIM_Storage.LocationCategoryToRank(asPrefLoc))
     endif
 EndFunction
 
@@ -437,29 +437,29 @@ Function DispelPlayerMoodBuffs(Actor akPlayer)
     if !akPlayer
         return
     endif
-    if OAG_Buff_Player_Afterglow_Base
-        akPlayer.DispelSpell(OAG_Buff_Player_Afterglow_Base)
+    if OIM_Buff_Player_Afterglow_Base
+        akPlayer.DispelSpell(OIM_Buff_Player_Afterglow_Base)
     endif
-    if OAG_Buff_Player_Afterglow_Deep
-        akPlayer.DispelSpell(OAG_Buff_Player_Afterglow_Deep)
+    if OIM_Buff_Player_Afterglow_Deep
+        akPlayer.DispelSpell(OIM_Buff_Player_Afterglow_Deep)
     endif
-    if OAG_Buff_Player_Invigorated_Base
-        akPlayer.DispelSpell(OAG_Buff_Player_Invigorated_Base)
+    if OIM_Buff_Player_Invigorated_Base
+        akPlayer.DispelSpell(OIM_Buff_Player_Invigorated_Base)
     endif
-    if OAG_Buff_Player_Invigorated_Deep
-        akPlayer.DispelSpell(OAG_Buff_Player_Invigorated_Deep)
+    if OIM_Buff_Player_Invigorated_Deep
+        akPlayer.DispelSpell(OIM_Buff_Player_Invigorated_Deep)
     endif
-    if OAG_Buff_Player_Playful_Base
-        akPlayer.DispelSpell(OAG_Buff_Player_Playful_Base)
+    if OIM_Buff_Player_Playful_Base
+        akPlayer.DispelSpell(OIM_Buff_Player_Playful_Base)
     endif
-    if OAG_Buff_Player_Playful_Deep
-        akPlayer.DispelSpell(OAG_Buff_Player_Playful_Deep)
+    if OIM_Buff_Player_Playful_Deep
+        akPlayer.DispelSpell(OIM_Buff_Player_Playful_Deep)
     endif
-    if OAG_Buff_Player_Restless
-        akPlayer.DispelSpell(OAG_Buff_Player_Restless)
+    if OIM_Buff_Player_Restless
+        akPlayer.DispelSpell(OIM_Buff_Player_Restless)
     endif
-    if OAG_Buff_Player_PreferredBonus
-        akPlayer.DispelSpell(OAG_Buff_Player_PreferredBonus)
+    if OIM_Buff_Player_PreferredBonus
+        akPlayer.DispelSpell(OIM_Buff_Player_PreferredBonus)
     endif
 EndFunction
 
@@ -473,34 +473,34 @@ Function ApplyPlayerBuff(Actor akPlayer, Int aiMood, Int aiComfortTier, Bool abP
     Bool deep = (aiComfortTier >= 2)
     Spell toCast = None
 
-    if aiMood == OAG_Storage.MOOD_AFTERGLOW()
-        if deep && OAG_Buff_Player_Afterglow_Deep
-            toCast = OAG_Buff_Player_Afterglow_Deep
+    if aiMood == OIM_Storage.MOOD_AFTERGLOW()
+        if deep && OIM_Buff_Player_Afterglow_Deep
+            toCast = OIM_Buff_Player_Afterglow_Deep
         else
-            toCast = OAG_Buff_Player_Afterglow_Base
+            toCast = OIM_Buff_Player_Afterglow_Base
         endif
-    elseif aiMood == OAG_Storage.MOOD_INVIGORATED()
-        if deep && OAG_Buff_Player_Invigorated_Deep
-            toCast = OAG_Buff_Player_Invigorated_Deep
+    elseif aiMood == OIM_Storage.MOOD_INVIGORATED()
+        if deep && OIM_Buff_Player_Invigorated_Deep
+            toCast = OIM_Buff_Player_Invigorated_Deep
         else
-            toCast = OAG_Buff_Player_Invigorated_Base
+            toCast = OIM_Buff_Player_Invigorated_Base
         endif
-    elseif aiMood == OAG_Storage.MOOD_PLAYFUL()
-        if deep && OAG_Buff_Player_Playful_Deep
-            toCast = OAG_Buff_Player_Playful_Deep
+    elseif aiMood == OIM_Storage.MOOD_PLAYFUL()
+        if deep && OIM_Buff_Player_Playful_Deep
+            toCast = OIM_Buff_Player_Playful_Deep
         else
-            toCast = OAG_Buff_Player_Playful_Base
+            toCast = OIM_Buff_Player_Playful_Base
         endif
-    elseif aiMood == OAG_Storage.MOOD_RESTLESS()
-        toCast = OAG_Buff_Player_Restless
+    elseif aiMood == OIM_Storage.MOOD_RESTLESS()
+        toCast = OIM_Buff_Player_Restless
     endif
 
     if toCast
         toCast.Cast(akPlayer, akPlayer)
     endif
 
-    if abPreferredLoc && aiMood != OAG_Storage.MOOD_RESTLESS() && OAG_Buff_Player_PreferredBonus
-        OAG_Buff_Player_PreferredBonus.Cast(akPlayer, akPlayer)
+    if abPreferredLoc && aiMood != OIM_Storage.MOOD_RESTLESS() && OIM_Buff_Player_PreferredBonus
+        OIM_Buff_Player_PreferredBonus.Cast(akPlayer, akPlayer)
     endif
 EndFunction
 
@@ -508,20 +508,20 @@ Function DispelNPCMoodBuffs(Actor akNPC)
     if !akNPC
         return
     endif
-    if OAG_Buff_NPC_Afterglow
-        akNPC.DispelSpell(OAG_Buff_NPC_Afterglow)
+    if OIM_Buff_NPC_Afterglow
+        akNPC.DispelSpell(OIM_Buff_NPC_Afterglow)
     endif
-    if OAG_Buff_NPC_Invigorated
-        akNPC.DispelSpell(OAG_Buff_NPC_Invigorated)
+    if OIM_Buff_NPC_Invigorated
+        akNPC.DispelSpell(OIM_Buff_NPC_Invigorated)
     endif
-    if OAG_Buff_NPC_Playful
-        akNPC.DispelSpell(OAG_Buff_NPC_Playful)
+    if OIM_Buff_NPC_Playful
+        akNPC.DispelSpell(OIM_Buff_NPC_Playful)
     endif
-    if OAG_Buff_NPC_Restless
-        akNPC.DispelSpell(OAG_Buff_NPC_Restless)
+    if OIM_Buff_NPC_Restless
+        akNPC.DispelSpell(OIM_Buff_NPC_Restless)
     endif
-    if OAG_Buff_NPC_PreferredBonus
-        akNPC.DispelSpell(OAG_Buff_NPC_PreferredBonus)
+    if OIM_Buff_NPC_PreferredBonus
+        akNPC.DispelSpell(OIM_Buff_NPC_PreferredBonus)
     endif
 EndFunction
 
@@ -533,22 +533,22 @@ Function ApplyNPCBuff(Actor akNPC, Int aiMood, Bool abPreferredLoc)
     DispelNPCMoodBuffs(akNPC)
 
     Spell toCast = None
-    if aiMood == OAG_Storage.MOOD_AFTERGLOW()
-        toCast = OAG_Buff_NPC_Afterglow
-    elseif aiMood == OAG_Storage.MOOD_INVIGORATED()
-        toCast = OAG_Buff_NPC_Invigorated
-    elseif aiMood == OAG_Storage.MOOD_PLAYFUL()
-        toCast = OAG_Buff_NPC_Playful
-    elseif aiMood == OAG_Storage.MOOD_RESTLESS()
-        toCast = OAG_Buff_NPC_Restless
+    if aiMood == OIM_Storage.MOOD_AFTERGLOW()
+        toCast = OIM_Buff_NPC_Afterglow
+    elseif aiMood == OIM_Storage.MOOD_INVIGORATED()
+        toCast = OIM_Buff_NPC_Invigorated
+    elseif aiMood == OIM_Storage.MOOD_PLAYFUL()
+        toCast = OIM_Buff_NPC_Playful
+    elseif aiMood == OIM_Storage.MOOD_RESTLESS()
+        toCast = OIM_Buff_NPC_Restless
     endif
 
     if toCast
         toCast.Cast(akNPC, akNPC)
     endif
 
-    if abPreferredLoc && aiMood != OAG_Storage.MOOD_RESTLESS() && OAG_Buff_NPC_PreferredBonus
-        OAG_Buff_NPC_PreferredBonus.Cast(akNPC, akNPC)
+    if abPreferredLoc && aiMood != OIM_Storage.MOOD_RESTLESS() && OIM_Buff_NPC_PreferredBonus
+        OIM_Buff_NPC_PreferredBonus.Cast(akNPC, akNPC)
     endif
 EndFunction
 
@@ -571,37 +571,37 @@ Bool Function ContainsActor(Actor[] akActors, Actor akTarget)
 EndFunction
 
 Bool Function AreBuffsEnabled()
-    return !OAG_EnableBuffs || OAG_EnableBuffs.GetValueInt() != 0
+    return !OIM_EnableBuffs || OIM_EnableBuffs.GetValueInt() != 0
 EndFunction
 
 Bool Function AreMessagesEnabled()
-    return !OAG_EnableMessages || OAG_EnableMessages.GetValueInt() != 0
+    return !OIM_EnableMessages || OIM_EnableMessages.GetValueInt() != 0
 EndFunction
 
 Bool Function IsPlayerOnlyEnabled()
-    return !OAG_PlayerOnly || OAG_PlayerOnly.GetValueInt() != 0
+    return !OIM_PlayerOnly || OIM_PlayerOnly.GetValueInt() != 0
 EndFunction
 
 Bool Function IsPrefLocBonusEnabled()
-    return !OAG_EnablePrefLocBonus || OAG_EnablePrefLocBonus.GetValueInt() != 0
+    return !OIM_EnablePrefLocBonus || OIM_EnablePrefLocBonus.GetValueInt() != 0
 EndFunction
 
 Bool Function IsDecayEnabled()
-    return !OAG_EnableDecay || OAG_EnableDecay.GetValueInt() != 0
+    return !OIM_EnableDecay || OIM_EnableDecay.GetValueInt() != 0
 EndFunction
 
 Float Function GetDecayGraceDays()
-    if !OAG_DecayGraceDays
+    if !OIM_DecayGraceDays
         return 14.0
     endif
-    return OAG_DecayGraceDays.GetValue()
+    return OIM_DecayGraceDays.GetValue()
 EndFunction
 
 Float Function GetComfortGainMult()
-    if !OAG_ComfortGainMult
+    if !OIM_ComfortGainMult
         return 1.0
     endif
-    Float v = OAG_ComfortGainMult.GetValue()
+    Float v = OIM_ComfortGainMult.GetValue()
     if v < 0.0
         return 0.0
     endif
@@ -609,10 +609,10 @@ Float Function GetComfortGainMult()
 EndFunction
 
 Float Function GetRecentCooldownHours()
-    if !OAG_RecentCooldownHours
+    if !OIM_RecentCooldownHours
         return 24.0
     endif
-    Float v = OAG_RecentCooldownHours.GetValue()
+    Float v = OIM_RecentCooldownHours.GetValue()
     if v < 0.0
         return 0.0
     endif
@@ -620,25 +620,25 @@ Float Function GetRecentCooldownHours()
 EndFunction
 
 Bool Function IsArousalBridgeEnabled()
-    return !OAG_EnableArousalBridge || OAG_EnableArousalBridge.GetValueInt() != 0
+    return !OIM_EnableArousalBridge || OIM_EnableArousalBridge.GetValueInt() != 0
 EndFunction
 
 Float Function GetArousalMult()
-    if !OAG_ArousalMult
+    if !OIM_ArousalMult
         return 1.0
     endif
-    Float v = OAG_ArousalMult.GetValue()
+    Float v = OIM_ArousalMult.GetValue()
     if v < 0.0
         return 0.0
     endif
     return v
 EndFunction
 
-; Callable via console: CallQuestFunction OAG_ControllerQuest PurgeModData
+; Callable via console: CallQuestFunction OIM_ControllerQuest PurgeModData
 Function PurgeModData()
-    Int cleared = OAG_Storage.PurgeAll(OAG_MoodFaction, OAG_ComfortTierFaction, OAG_PreferredLocFaction)
+    Int cleared = OIM_Storage.PurgeAll(OIM_MoodFaction, OIM_ComfortTierFaction, OIM_PreferredLocFaction)
     if _playerRef
         DispelPlayerMoodBuffs(_playerRef)
     endif
-    Debug.Notification("OAfterglow: Cleared stored memory for " + cleared + " NPC(s).")
+    Debug.Notification("OImprint: Cleared stored memory for " + cleared + " NPC(s).")
 EndFunction

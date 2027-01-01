@@ -1,11 +1,11 @@
-Scriptname OAG_PlayerAlias extends ReferenceAlias
+Scriptname OIM_PlayerAlias extends ReferenceAlias
 {
-    OAfterglow - Player ReferenceAlias listener.
+    OImprint - Player ReferenceAlias listener.
     Ensures OStim ModEvents and soft integrations refresh cleanly on every
     save load without requiring polling or background loops.
 }
 
-OAG_Controller Property Controller Auto
+OIM_Controller Property Controller Auto
 
 Event OnInit()
     if Controller

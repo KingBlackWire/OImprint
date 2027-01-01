@@ -11,12 +11,12 @@
         <Import>tools\stubs</Import>
     </Imports>
     <Scripts>
-        <Script>OAG_Storage.psc</Script>
-        <Script>OAG_ArousalBridge.psc</Script>
-        <Script>OAG_Chatter.psc</Script>
-        <Script>OAG_MoodEffectScript.psc</Script>
-        <Script>OAG_PlayerAlias.psc</Script>
-        <Script>OAG_Controller.psc</Script>
-        <Script>OAG_MCM.psc</Script>
+        <Script>OIM_Storage.psc</Script>
+        <Script>OIM_ArousalBridge.psc</Script>
+        <Script>OIM_Chatter.psc</Script>
+        <Script>OIM_MoodEffectScript.psc</Script>
+        <Script>OIM_PlayerAlias.psc</Script>
+        <Script>OIM_Controller.psc</Script>
+        <Script>OIM_MCM.psc</Script>
     </Scripts>
 </PapyrusProject>

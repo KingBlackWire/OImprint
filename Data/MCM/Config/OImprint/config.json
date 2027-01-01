@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/Exit-9B/MCM-Helper/main/docs/config.schema.json",
-  "modName": "OAfterglow",
-  "displayName": "OAfterglow",
+  "modName": "OImprint",
+  "displayName": "OImprint",
   "pluginRequirements": [
-    "OAfterglow.esp"
+    "OImprint.esp"
   ],
   "cursorFillMode": "topToBottom",
   "content": [
@@ -155,7 +155,7 @@
     {
       "id": "bDebugLogging:Debug",
       "text": "Debug Papyrus Logging",
-      "help": "Write [OAfterglow] diagnostic traces to Documents/My Games/Skyrim Special Edition/Logs/Script/Papyrus.0.log.",
+      "help": "Write [OImprint] diagnostic traces to Documents/My Games/Skyrim Special Edition/Logs/Script/Papyrus.0.log.",
       "type": "toggle",
       "valueOptions": {
         "sourceType": "ModSettingBool",
@@ -176,7 +176,7 @@
     },
     {
       "text": "Reset Settings to Defaults",
-      "help": "Restores all OAfterglow MCM options back to their recommended default values.",
+      "help": "Restores all OImprint MCM options back to their recommended default values.",
       "type": "text",
       "valueOptions": {
         "value": "Reset"
@@ -188,7 +188,7 @@
     },
     {
       "text": "Purge All Stored NPC Memory",
-      "help": "Safely wipes all OAG_* SKSE cosave memory, resets Mood/Comfort/Location factions, and dispels active buffs. Ideal before uninstalling.",
+      "help": "Safely wipes all OIM_* SKSE cosave memory, resets Mood/Comfort/Location factions, and dispels active buffs. Ideal before uninstalling.",
       "type": "text",
       "valueOptions": {
         "value": "Purge"
