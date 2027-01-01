@@ -1,0 +1,21 @@
+<?xml version='1.0'?>
+<PapyrusProject xmlns="PapyrusProject.xsd"
+    Flags="TESV_Papyrus_Flags.flg"
+    Game="sse"
+    Output="Data\Scripts"
+    Optimize="true"
+    Release="true"
+    Final="false">
+    <Imports>
+        <Import>Data\Source\Scripts</Import>
+        <Import>tools\stubs</Import>
+    </Imports>
+    <Scripts>
+        <Script>OAG_Storage.psc</Script>
+        <Script>OAG_ArousalBridge.psc</Script>
+        <Script>OAG_Chatter.psc</Script>
+        <Script>OAG_MoodEffectScript.psc</Script>
+        <Script>OAG_PlayerAlias.psc</Script>
+        <Script>OAG_Controller.psc</Script>
+    </Scripts>
+</PapyrusProject>

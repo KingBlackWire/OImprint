@@ -1,0 +1,137 @@
+name: Build & Release OAfterglow
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v0.1.0)"
+        required: false
+        default: "v0.1.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release version
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $ver = "${{ github.event.inputs.version }}"
+          } else {
+            $ver = "${{ github.ref_name }}"
+          }
+          if (-not $ver) { $ver = "v0.1.0" }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build ESL-flagged OAfterglow.esp with Mutagen
+        shell: pwsh
+        run: |
+          dotnet run --project tools/EspBuilder/OAfterglowEspBuilder.csproj -- Data/OAfterglow.esp
+          if (-not (Test-Path Data/OAfterglow.esp)) {
+            throw "OAfterglow.esp was not generated!"
+          }
+          Get-Item Data/OAfterglow.esp | Select-Object Name, Length
+
+      - name: Download Caprica Papyrus Compiler (v0.3.0)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path tools/caprica | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/Orvid/Caprica/releases/download/v0.3.0/Caprica.v0.3.0.7z" -OutFile "tools/caprica/Caprica.7z"
+          7z x tools/caprica/Caprica.7z -otools/caprica -y | Out-Null
+          Get-ChildItem -Recurse tools/caprica -Filter "Caprica.exe" | Select-Object FullName
+
+      - name: Compile Papyrus scripts (.psc -> .pex)
+        shell: pwsh
+        run: |
+          $caprica = (Get-ChildItem -Recurse tools/caprica -Filter "Caprica.exe" | Select-Object -First 1).FullName
+          if (-not $caprica) { throw "Caprica.exe not found after extraction!" }
+
+          New-Item -ItemType Directory -Force -Path Data/Scripts | Out-Null
+          $flags   = (Resolve-Path "tools/skyrim-headers/TESV_Papyrus_Flags.flg").Path
+          $srcDir  = (Resolve-Path "Data/Source/Scripts").Path
+          $stubs   = (Resolve-Path "tools/stubs").Path
+          $skyrim  = (Resolve-Path "tools/skyrim-headers").Path
+          $outDir  = (Resolve-Path "Data/Scripts").Path
+
+          $scripts = @(
+            "OAG_Storage.psc",
+            "OAG_ArousalBridge.psc",
+            "OAG_Chatter.psc",
+            "OAG_MoodEffectScript.psc",
+            "OAG_Controller.psc",
+            "OAG_PlayerAlias.psc"
+          )
+
+          foreach ($s in $scripts) {
+            $scriptPath = Join-Path $srcDir $s
+            Write-Host "Compiling $s..."
+            & $caprica --game skyrim --flags "$flags" --import "$srcDir;$stubs;$skyrim" --output "$outDir" --optimize "$scriptPath"
+            if ($LASTEXITCODE -ne 0) {
+              throw "Caprica compilation failed for $s (exit $LASTEXITCODE)"
+            }
+          }
+
+          $compiled = Get-ChildItem Data/Scripts -Filter "OAG_*.pex"
+          if ($compiled.Count -ne 6) {
+            throw "Expected 6 compiled .pex files, found $($compiled.Count)"
+          }
+          $compiled | Select-Object Name, Length
+
+      - name: Package plug-and-play MO2/Vortex archive
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.meta.outputs.version }}"
+          $zipName = "OAfterglow-$ver.zip"
+          New-Item -ItemType Directory -Force -Path dist/stage/Scripts, dist/stage/Source/Scripts | Out-Null
+
+          Copy-Item Data/OAfterglow.esp dist/stage/
+          Copy-Item Data/Scripts/OAG_*.pex dist/stage/Scripts/
+          Copy-Item Data/Source/Scripts/OAG_*.psc dist/stage/Source/Scripts/
+          Copy-Item README.md dist/stage/
+
+          Compress-Archive -Path dist/stage/* -DestinationPath "dist/$zipName" -Force
+          Get-Item "dist/$zipName" | Select-Object Name, Length
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OAfterglow-${{ steps.meta.outputs.version }}
+          path: dist/OAfterglow-*.zip
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.version }}
+          name: OAfterglow ${{ steps.meta.outputs.version }}
+          generate_release_notes: true
+          body: |
+            ### OAfterglow — Lightweight NPC Mood & Aftermath Buffs (Zero-Bloat Immersion)
+
+            Plug-and-play **MO2 / Vortex** archive — includes:
+            - `OAfterglow.esp` (ESL-flagged light plugin, `Skyrim.esm` as sole master, all script properties pre-wired)
+            - `Scripts/OAG_*.pex` (compiled Skyrim SE Papyrus bytecode)
+            - `Source/Scripts/OAG_*.psc` (full readable source scripts)
+
+            #### Requirements
+            - Skyrim Special Edition / Anniversary Edition
+            - SKSE64
+            - PapyrusUtil SE (`StorageUtil`)
+            - OStim Standalone (7.3.1+)
+            - *(Optional)* OSL Aroused (auto-detected at runtime)
+          files: dist/OAfterglow-*.zip

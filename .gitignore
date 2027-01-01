@@ -1,0 +1,6 @@
+dist/
+tools/caprica/
+tools/EspBuilder/bin/
+tools/EspBuilder/obj/
+Data/Scripts/*.pex
+Data/*.esp
