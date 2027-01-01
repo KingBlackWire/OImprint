@@ -80,13 +80,17 @@ jobs:
             "OIM_MCM.psc"
           )
 
-          foreach ($s in $scripts) {
-            $scriptPath = Join-Path $srcDir $s
-            Write-Host "Compiling $s..."
-            & $caprica --game skyrim --allow-unknown-events=true --skyrim-allow-unknown-events-on-non-native-class=true --flags "$flags" --import "$srcDir;$stubs;$skyrim" --output "$outDir" "$scriptPath"
-            if ($LASTEXITCODE -ne 0) {
-              throw "Caprica compilation failed for $s (exit $LASTEXITCODE)"
+          Push-Location $srcDir
+          try {
+            foreach ($s in $scripts) {
+              Write-Host "Compiling $s..."
+              & $caprica --game skyrim --allow-unknown-events=true --skyrim-allow-unknown-events-on-non-native-class=true --flags "$flags" --import "$srcDir;$stubs;$skyrim" --output "$outDir" "$s"
+              if ($LASTEXITCODE -ne 0) {
+                throw "Caprica compilation failed for $s (exit $LASTEXITCODE)"
+              }
             }
+          } finally {
+            Pop-Location
           }
 
           $compiled = Get-ChildItem Data/Scripts -Filter "OIM_*.pex"
