@@ -82,7 +82,7 @@ jobs:
           foreach ($s in $scripts) {
             $scriptPath = Join-Path $srcDir $s
             Write-Host "Compiling $s..."
-            & $caprica --game skyrim --flags "$flags" --import "$srcDir;$stubs;$skyrim" --output "$outDir" --optimize "$scriptPath"
+            & $caprica --game skyrim --allow-unknown-events=true --flags "$flags" --import "$srcDir;$stubs;$skyrim" --output "$outDir" "$scriptPath"
             if ($LASTEXITCODE -ne 0) {
               throw "Caprica compilation failed for $s (exit $LASTEXITCODE)"
             }
