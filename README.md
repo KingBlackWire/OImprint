@@ -30,6 +30,7 @@ Instead of heavy Papyrus polling loops or sprawling overhaul frameworks, **OAfte
 - **SKSE64**
 - **PapyrusUtil SE** (for `StorageUtil` SKSE cosave storage — already required by OStim Standalone)
 - **OStim Standalone** (7.3.1+ recommended for `OJSON` support)
+- *(Optional / Recommended)* **SkyUI + MCM Helper** (for the in-game MCM menu; zero hard ESP master required)
 - *(Optional)* **OSL Aroused** (auto-detected)
 
 ---
@@ -93,18 +94,16 @@ Install `dist\OAfterglow-v0.1.0.zip` in Mod Organizer 2 or Vortex.
 
 ---
 
-## In-Game Tuning & Console Commands
+## In-Game MCM & Console Commands
 
-No MCM bloat required—everything is cleanly tunable via console globals:
+With **SkyUI + MCM Helper** installed, open **Mod Configuration → OAfterglow** to tune every behavior live (persisted across saves via `MCM\Settings\OAfterglow.ini`):
 
-- Toggle subtle flavor observations:
-  - `set OAG_EnableMessages to 0` *(silent)* / `1` *(default on)*
-- Track NPC-only background OStim threads:
-  - `set OAG_PlayerOnly to 0` *(all threads)* / `1` *(default player-only)*
-- Toggle OSL Aroused soft integration:
-  - `set OAG_EnableArousalBridge to 0` *(off)* / `1` *(default on)*
-- Enable diagnostic tracing to `Papyrus.0.log`:
-  - `set OAG_DebugLogging to 1`
+- **General & Immersion:** Enable/disable aftermath buffs, preferred location synergy, subtle flavor notes, and player-only tracking.
+- **Comfort Progression & Decay:** Comfort gain multiplier (`0.25x–3.00x`), recent encounter window (`0–72h`), toggle lazy decay, and decay grace days (`1–60d`).
+- **OSL Aroused (Optional):** Toggle arousal bridge and scale nudge strength (`0.25x–2.50x`).
+- **Maintenance:** Debug Papyrus logging, Re-Register OStim Events, Reset Defaults, and 1-click **Purge All Stored NPC Memory** (with confirmation dialog).
+
+Without MCM Helper, all settings remain tunable via console globals (`OAG_EnableBuffs`, `OAG_EnableMessages`, `OAG_PlayerOnly`, `OAG_EnablePrefLocBonus`, `OAG_ComfortGainMult`, `OAG_EnableDecay`, `OAG_DecayGraceDays`, `OAG_RecentCooldownHours`, `OAG_EnableArousalBridge`, `OAG_ArousalMult`, `OAG_DebugLogging`).
 
 ### Verification Checklist
 1. Load a save with OStim Standalone + OAfterglow enabled and set `set OAG_DebugLogging to 1`.

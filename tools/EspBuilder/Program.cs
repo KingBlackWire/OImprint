@@ -29,9 +29,16 @@ internal static class Program
         mod.ModHeader.Description = "Lightweight, event-driven OStim Standalone NPC Mood & Aftermath Buffs (zero-bloat SKSE storage).";
 
         // 1. Config Globals (GLOB)
+        var gEnableBuffs = AddShortGlobal(mod, "OAG_EnableBuffs", 1);
         var gEnableMessages = AddShortGlobal(mod, "OAG_EnableMessages", 1);
         var gPlayerOnly = AddShortGlobal(mod, "OAG_PlayerOnly", 1);
+        var gEnablePrefLocBonus = AddShortGlobal(mod, "OAG_EnablePrefLocBonus", 1);
+        var gComfortGainMult = AddFloatGlobal(mod, "OAG_ComfortGainMult", 1.0f);
+        var gEnableDecay = AddShortGlobal(mod, "OAG_EnableDecay", 1);
+        var gDecayGraceDays = AddShortGlobal(mod, "OAG_DecayGraceDays", 14);
+        var gRecentCooldownHours = AddFloatGlobal(mod, "OAG_RecentCooldownHours", 24.0f);
         var gEnableArousal = AddShortGlobal(mod, "OAG_EnableArousalBridge", 1);
+        var gArousalMult = AddFloatGlobal(mod, "OAG_ArousalMult", 1.0f);
         var gDebugLogging = AddShortGlobal(mod, "OAG_DebugLogging", 0);
 
         // 2. Exposed Factions (FACT)
@@ -121,9 +128,16 @@ internal static class Program
         AddObjProp(controllerScript, "OAG_ComfortTierFaction", fComfort);
         AddObjProp(controllerScript, "OAG_PreferredLocFaction", fPrefLoc);
         // Globals
+        AddObjProp(controllerScript, "OAG_EnableBuffs", gEnableBuffs);
         AddObjProp(controllerScript, "OAG_EnableMessages", gEnableMessages);
         AddObjProp(controllerScript, "OAG_PlayerOnly", gPlayerOnly);
+        AddObjProp(controllerScript, "OAG_EnablePrefLocBonus", gEnablePrefLocBonus);
+        AddObjProp(controllerScript, "OAG_ComfortGainMult", gComfortGainMult);
+        AddObjProp(controllerScript, "OAG_EnableDecay", gEnableDecay);
+        AddObjProp(controllerScript, "OAG_DecayGraceDays", gDecayGraceDays);
+        AddObjProp(controllerScript, "OAG_RecentCooldownHours", gRecentCooldownHours);
         AddObjProp(controllerScript, "OAG_EnableArousalBridge", gEnableArousal);
+        AddObjProp(controllerScript, "OAG_ArousalMult", gArousalMult);
         AddObjProp(controllerScript, "OAG_DebugLogging", gDebugLogging);
         // Player Spells
         AddObjProp(controllerScript, "OAG_Buff_Player_Afterglow_Base", spPlAfterglowBase);
@@ -178,6 +192,62 @@ internal static class Program
         });
         quest.VirtualMachineAdapter = qAdapter;
 
+        // 8. MCM Helper Quest (OAG_MCMQuest) — zero ESP master dependency on SkyUI/MCM Helper
+        var mcmQuest = mod.Quests.AddNew("OAG_MCMQuest");
+        mcmQuest.Name = "OAfterglow MCM";
+        mcmQuest.Flags = Quest.Flag.StartGameEnabled;
+        mcmQuest.Priority = 50;
+        mcmQuest.NextAliasID = 1;
+
+        mcmQuest.Aliases.Add(new QuestAlias
+        {
+            ID = 0,
+            Type = QuestAlias.TypeEnum.Reference,
+            Name = "PlayerAlias",
+            ForcedReference = PlayerRefLink
+        });
+
+        var mcmScript = new ScriptEntry { Name = "OAG_MCM" };
+        mcmScript.Properties.Add(new ScriptStringProperty
+        {
+            Name = "ModName",
+            Flags = ScriptProperty.Flag.Edited,
+            Data = "OAfterglow"
+        });
+        AddObjProp(mcmScript, "Controller", quest);
+        AddObjProp(mcmScript, "OAG_EnableBuffs", gEnableBuffs);
+        AddObjProp(mcmScript, "OAG_EnableMessages", gEnableMessages);
+        AddObjProp(mcmScript, "OAG_PlayerOnly", gPlayerOnly);
+        AddObjProp(mcmScript, "OAG_EnablePrefLocBonus", gEnablePrefLocBonus);
+        AddObjProp(mcmScript, "OAG_ComfortGainMult", gComfortGainMult);
+        AddObjProp(mcmScript, "OAG_EnableDecay", gEnableDecay);
+        AddObjProp(mcmScript, "OAG_DecayGraceDays", gDecayGraceDays);
+        AddObjProp(mcmScript, "OAG_RecentCooldownHours", gRecentCooldownHours);
+        AddObjProp(mcmScript, "OAG_EnableArousalBridge", gEnableArousal);
+        AddObjProp(mcmScript, "OAG_ArousalMult", gArousalMult);
+        AddObjProp(mcmScript, "OAG_DebugLogging", gDebugLogging);
+
+        var mcmAdapter = new QuestAdapter
+        {
+            Version = 5,
+            ObjectFormat = 2
+        };
+        mcmAdapter.Scripts.Add(mcmScript);
+        mcmAdapter.Aliases.Add(new QuestFragmentAlias
+        {
+            Version = 5,
+            ObjectFormat = 2,
+            Property = new ScriptObjectProperty
+            {
+                Name = "",
+                Flags = ScriptProperty.Flag.Edited,
+                Object = mcmQuest.ToLink<ISkyrimMajorRecordGetter>(),
+                Alias = 0
+            },
+            Scripts = { new ScriptEntry { Name = "SKI_PlayerLoadGameAlias" } }
+        });
+        mcmQuest.VirtualMachineAdapter = mcmAdapter;
+
         mod.WriteToBinary(outputPath);
         Console.WriteLine($"Generated ESL-flagged plugin: {Path.GetFullPath(outputPath)} ({mod.EnumerateMajorRecords().Count()} records)");
         return 0;
@@ -186,6 +256,17 @@ internal static class Program
     private static GlobalShort AddShortGlobal(SkyrimMod mod, string edid, short value)
     {
         var g = new GlobalShort(mod.GetNextFormKey(edid), SkyrimRelease.SkyrimSE)
+        {
+            EditorID = edid,
+            Data = value
+        };
+        mod.Globals.Add(g);
+        return g;
+    }
+
+    private static GlobalFloat AddFloatGlobal(SkyrimMod mod, string edid, float value)
+    {
+        var g = new GlobalFloat(mod.GetNextFormKey(edid), SkyrimRelease.SkyrimSE)
         {
             EditorID = edid,
             Data = value

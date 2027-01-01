@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version tag (e.g. v0.1.0)"
+        description: "Release version tag (e.g. v0.2.0)"
         required: false
-        default: "v0.1.0"
+        default: "v0.2.0"
   push:
     tags:
       - "v*"
@@ -76,7 +76,8 @@ jobs:
             "OAG_Chatter.psc",
             "OAG_MoodEffectScript.psc",
             "OAG_Controller.psc",
-            "OAG_PlayerAlias.psc"
+            "OAG_PlayerAlias.psc",
+            "OAG_MCM.psc"
           )
 
           foreach ($s in $scripts) {
@@ -89,8 +90,8 @@ jobs:
           }
 
           $compiled = Get-ChildItem Data/Scripts -Filter "OAG_*.pex"
-          if ($compiled.Count -ne 6) {
-            throw "Expected 6 compiled .pex files, found $($compiled.Count)"
+          if ($compiled.Count -ne 7) {
+            throw "Expected 7 compiled .pex files, found $($compiled.Count)"
           }
           $compiled | Select-Object Name, Length
 
@@ -104,6 +105,7 @@ jobs:
           Copy-Item Data/OAfterglow.esp dist/stage/
           Copy-Item Data/Scripts/OAG_*.pex dist/stage/Scripts/
           Copy-Item Data/Source/Scripts/OAG_*.psc dist/stage/Source/Scripts/
+          Copy-Item -Recurse Data/MCM dist/stage/MCM
           Copy-Item README.md dist/stage/
 
           Compress-Archive -Path dist/stage/* -DestinationPath "dist/$zipName" -Force
@@ -125,8 +127,9 @@ jobs:
             ### OAfterglow — Lightweight NPC Mood & Aftermath Buffs (Zero-Bloat Immersion)
 
             Plug-and-play **MO2 / Vortex** archive — includes:
-            - `OAfterglow.esp` (ESL-flagged light plugin, `Skyrim.esm` as sole master, all script properties pre-wired)
-            - `Scripts/OAG_*.pex` (compiled Skyrim SE Papyrus bytecode)
+            - `OAfterglow.esp` (ESL-flagged light plugin, `Skyrim.esm` as sole master, all script properties & MCM quest pre-wired)
+            - `Scripts/OAG_*.pex` (all 7 compiled Skyrim SE Papyrus scripts)
+            - `MCM/Config/OAfterglow/` (lightweight MCM Helper menu with persistent settings, sliders, toggles, and 1-click Purge)
             - `Source/Scripts/OAG_*.psc` (full readable source scripts)
 
             #### Requirements
@@ -134,5 +137,6 @@ jobs:
             - SKSE64
             - PapyrusUtil SE (`StorageUtil`)
             - OStim Standalone (7.3.1+)
+            - *(Optional / Recommended)* SkyUI + MCM Helper (for in-game MCM menu)
             - *(Optional)* OSL Aroused (auto-detected at runtime)
           files: dist/OAfterglow-*.zip

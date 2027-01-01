@@ -89,9 +89,9 @@ Float Function GetRawComfortScore(Actor akNPC) Global
     return StorageUtil.GetFloatValue(akNPC, "OAG_ComfortScore", 0.0)
 EndFunction
 
-; Lazily applies gentle decay if > 14 in-game days passed since last encounter.
+; Lazily applies gentle decay if > graceDays in-game days passed since last encounter.
 ; Never uses background polling loops.
-Float Function GetEffectiveComfortScore(Actor akNPC) Global
+Float Function GetEffectiveComfortScore(Actor akNPC, Bool abEnableDecay = true, Float afGraceDays = 14.0) Global
     if !akNPC
         return 0.0
     endif
@@ -100,20 +100,22 @@ Float Function GetEffectiveComfortScore(Actor akNPC) Global
         return 0.0
     endif
 
-    Float days = GetDaysSinceLastEncounter(akNPC)
-    if days > 14.0
-        Float decay = (days - 14.0) * 0.35
-        ; Soft floor: long-term bonds never completely evaporate
-        Float floorVal = 0.0
-        if score >= 60.0
-            floorVal = 35.0
-        elseif score >= 35.0
-            floorVal = 15.0
-        endif
+    if abEnableDecay && afGraceDays > 0.0
+        Float days = GetDaysSinceLastEncounter(akNPC)
+        if days > afGraceDays
+            Float decay = (days - afGraceDays) * 0.35
+            ; Soft floor: long-term bonds never completely evaporate
+            Float floorVal = 0.0
+            if score >= 60.0
+                floorVal = 35.0
+            elseif score >= 35.0
+                floorVal = 15.0
+            endif
 
-        score -= decay
-        if score < floorVal
-            score = floorVal
+            score -= decay
+            if score < floorVal
+                score = floorVal
+            endif
         endif
     endif
     return score
@@ -139,13 +141,13 @@ Int Function GetComfortTier(Actor akNPC) Global
     return StorageUtil.GetIntValue(akNPC, "OAG_ComfortTier", 0)
 EndFunction
 
-Int Function UpdateComfortAndTimestamp(Actor akNPC, Float afDelta) Global
+Int Function UpdateComfortAndTimestamp(Actor akNPC, Float afDelta, Bool abEnableDecay = true, Float afGraceDays = 14.0) Global
     if !akNPC
         return 0
     endif
     RegisterTrackedNPC(akNPC)
 
-    Float current = GetEffectiveComfortScore(akNPC)
+    Float current = GetEffectiveComfortScore(akNPC, abEnableDecay, afGraceDays)
     Float updated = current + afDelta
     if updated < 0.0
         updated = 0.0

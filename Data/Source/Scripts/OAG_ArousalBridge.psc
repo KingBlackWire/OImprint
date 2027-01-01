@@ -17,9 +17,9 @@ Float Function SafeGetArousal(Actor akActor, Bool abHasOSL) Global
 EndFunction
 
 ; Applies subtle dynamic post-scene arousal adjustments based on resolved mood,
-; comfort tier, and preferred location bonus.
-Function ApplyAftermathArousal(Actor akActor, Int aiMood, Int aiComfortTier, Bool abPreferredLoc, Bool abHasOSL) Global
-    if !abHasOSL || !akActor
+; comfort tier, preferred location bonus, and MCM strength multiplier.
+Function ApplyAftermathArousal(Actor akActor, Int aiMood, Int aiComfortTier, Bool abPreferredLoc, Bool abHasOSL, Float afStrengthMult = 1.0) Global
+    if !abHasOSL || !akActor || afStrengthMult <= 0.0
         return
     endif
 
@@ -45,6 +45,8 @@ Function ApplyAftermathArousal(Actor akActor, Int aiMood, Int aiComfortTier, Boo
     if abPreferredLoc && aiMood != OAG_Storage.MOOD_RESTLESS()
         delta += 4.0
     endif
+
+    delta *= afStrengthMult
 
     if delta != 0.0
         OSLArousedNative.ModifyArousal(akActor, delta)

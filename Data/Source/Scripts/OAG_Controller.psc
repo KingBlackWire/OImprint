@@ -23,8 +23,11 @@ Faction Property OAG_PreferredLocFaction Auto
 {Rank 1=Home, 2=Inn, 3=City, 4=Wilderness, 5=Dungeon, 6=Bathhouse}
 
 ; =============================================================================
-; PROPERTIES — CONFIG GLOBALS (Console-tunable, zero MCM bloat)
+; PROPERTIES — CONFIG GLOBALS (Synced by MCM Helper & console-tunable)
 ; =============================================================================
+
+GlobalVariable Property OAG_EnableBuffs Auto
+{1 = apply timed aftermath buffs (default), 0 = memory/factions/chatter only}
 
 GlobalVariable Property OAG_EnableMessages Auto
 {1 = show subtle third-person aftermath flavor notes (default), 0 = silent}
@@ -32,8 +35,26 @@ GlobalVariable Property OAG_EnableMessages Auto
 GlobalVariable Property OAG_PlayerOnly Auto
 {1 = only track threads involving the Player (default), 0 = include NPC-only threads}
 
+GlobalVariable Property OAG_EnablePrefLocBonus Auto
+{1 = enable preferred location bonus & organic adaptation (default), 0 = disable}
+
+GlobalVariable Property OAG_ComfortGainMult Auto
+{Multiplier on comfort progression gain (default 1.0)}
+
+GlobalVariable Property OAG_EnableDecay Auto
+{1 = enable lazy comfort decay after grace days (default), 0 = never decay}
+
+GlobalVariable Property OAG_DecayGraceDays Auto
+{In-game days apart before comfort gently cools off (default 14)}
+
+GlobalVariable Property OAG_RecentCooldownHours Auto
+{Hours window for diminishing returns & recent-encounter chatter (default 24.0)}
+
 GlobalVariable Property OAG_EnableArousalBridge Auto
 {1 = nudge OSL Aroused when installed (default), 0 = disable arousal bridge}
+
+GlobalVariable Property OAG_ArousalMult Auto
+{Multiplier on OSL Aroused aftermath nudges (default 1.0)}
 
 GlobalVariable Property OAG_DebugLogging Auto
 {0 = off (default), 1 = trace diagnostic lines to Papyrus log}
@@ -203,15 +224,23 @@ Event OnOStimThreadEnd(String asEventName, String asJson, Float afThreadID, Form
     Bool primaryTierUp = false
     Bool primaryRecent = false
 
+    Bool buffsEnabled = AreBuffsEnabled()
+    Bool prefBonusEnabled = IsPrefLocBonusEnabled()
+    Bool decayEnabled = IsDecayEnabled()
+    Float decayGrace = GetDecayGraceDays()
+    Float comfortMult = GetComfortGainMult()
+    Float recentHours = GetRecentCooldownHours()
+    Float arousalMult = GetArousalMult()
+
     Int i = 0
     while i < actors.Length
         Actor member = actors[i]
         if member && member != _playerRef && !member.IsDead()
             Int npcClimax = OAG_Storage.GetThreadOrgasmCount(threadID, member)
-            Bool wasRecent = OAG_Storage.WasRecentEncounter(member, 24.0)
+            Bool wasRecent = (recentHours > 0.0) && OAG_Storage.WasRecentEncounter(member, recentHours)
             Int oldTier = OAG_Storage.GetComfortTier(member)
             String prefLoc = OAG_Storage.GetOrInitPreferredLocation(member)
-            Bool inPrefLoc = (locCat == prefLoc)
+            Bool inPrefLoc = prefBonusEnabled && (locCat == prefLoc)
 
             Int resolvedMood = ResolveMood(npcClimax, dominantTone, locCat)
             Bool positive = (resolvedMood != OAG_Storage.MOOD_RESTLESS())
@@ -231,24 +260,30 @@ Event OnOStimThreadEnd(String asEventName, String asJson, Float afThreadID, Form
                 comfortGain *= 1.35
             endif
             if wasRecent
-                ; Soft diminishing returns if back-to-back within 24h
+                ; Soft diminishing returns if back-to-back within configured window
                 comfortGain *= 0.6
             endif
+            comfortGain *= comfortMult
 
             OAG_Storage.IncrementEncounters(member)
-            Int newTier = OAG_Storage.UpdateComfortAndTimestamp(member, comfortGain)
-            String updatedPref = OAG_Storage.RecordLocationAndUpdatePreference(member, locCat, positive)
+            Int newTier = OAG_Storage.UpdateComfortAndTimestamp(member, comfortGain, decayEnabled, decayGrace)
+            String updatedPref = prefLoc
+            if prefBonusEnabled
+                updatedPref = OAG_Storage.RecordLocationAndUpdatePreference(member, locCat, positive)
+            endif
             OAG_Storage.SetLastOutcome(member, resolvedMood, locCat, storedTone)
 
             ; Sync exposed Factions for dialogue / AI / condition interoperability
             SyncNPCFactions(member, resolvedMood, newTier, updatedPref)
 
-            ; Apply timed NPC aftermath buff
-            ApplyNPCBuff(member, resolvedMood, inPrefLoc)
+            ; Apply timed NPC aftermath buff (also drives Mood Faction expiry)
+            if buffsEnabled
+                ApplyNPCBuff(member, resolvedMood, inPrefLoc)
+            endif
 
             ; Optional OSL Aroused soft nudge
             if IsArousalBridgeEnabled()
-                OAG_ArousalBridge.ApplyAftermathArousal(member, resolvedMood, newTier, inPrefLoc, _hasOSLAroused)
+                OAG_ArousalBridge.ApplyAftermathArousal(member, resolvedMood, newTier, inPrefLoc, _hasOSLAroused, arousalMult)
             endif
 
             ; Select primary partner (highest comfort tier) for Player buff & chatter
@@ -268,10 +303,12 @@ Event OnOStimThreadEnd(String asEventName, String asJson, Float afThreadID, Form
 
     ; Apply single clean aftermath buff & optional note to the Player
     if playerInvolved && primaryNPC
-        ApplyPlayerBuff(_playerRef, primaryMood, primaryTier, primaryPrefLoc)
+        if buffsEnabled
+            ApplyPlayerBuff(_playerRef, primaryMood, primaryTier, primaryPrefLoc)
+        endif
 
         if IsArousalBridgeEnabled()
-            OAG_ArousalBridge.ApplyAftermathArousal(_playerRef, primaryMood, primaryTier, primaryPrefLoc, _hasOSLAroused)
+            OAG_ArousalBridge.ApplyAftermathArousal(_playerRef, primaryMood, primaryTier, primaryPrefLoc, _hasOSLAroused, arousalMult)
         endif
 
         if AreMessagesEnabled()
@@ -533,6 +570,10 @@ Bool Function ContainsActor(Actor[] akActors, Actor akTarget)
     return false
 EndFunction
 
+Bool Function AreBuffsEnabled()
+    return !OAG_EnableBuffs || OAG_EnableBuffs.GetValueInt() != 0
+EndFunction
+
 Bool Function AreMessagesEnabled()
     return !OAG_EnableMessages || OAG_EnableMessages.GetValueInt() != 0
 EndFunction
@@ -541,8 +582,56 @@ Bool Function IsPlayerOnlyEnabled()
     return !OAG_PlayerOnly || OAG_PlayerOnly.GetValueInt() != 0
 EndFunction
 
+Bool Function IsPrefLocBonusEnabled()
+    return !OAG_EnablePrefLocBonus || OAG_EnablePrefLocBonus.GetValueInt() != 0
+EndFunction
+
+Bool Function IsDecayEnabled()
+    return !OAG_EnableDecay || OAG_EnableDecay.GetValueInt() != 0
+EndFunction
+
+Float Function GetDecayGraceDays()
+    if !OAG_DecayGraceDays
+        return 14.0
+    endif
+    return OAG_DecayGraceDays.GetValue()
+EndFunction
+
+Float Function GetComfortGainMult()
+    if !OAG_ComfortGainMult
+        return 1.0
+    endif
+    Float v = OAG_ComfortGainMult.GetValue()
+    if v < 0.0
+        return 0.0
+    endif
+    return v
+EndFunction
+
+Float Function GetRecentCooldownHours()
+    if !OAG_RecentCooldownHours
+        return 24.0
+    endif
+    Float v = OAG_RecentCooldownHours.GetValue()
+    if v < 0.0
+        return 0.0
+    endif
+    return v
+EndFunction
+
 Bool Function IsArousalBridgeEnabled()
     return !OAG_EnableArousalBridge || OAG_EnableArousalBridge.GetValueInt() != 0
+EndFunction
+
+Float Function GetArousalMult()
+    if !OAG_ArousalMult
+        return 1.0
+    endif
+    Float v = OAG_ArousalMult.GetValue()
+    if v < 0.0
+        return 0.0
+    endif
+    return v
 EndFunction
 
 ; Callable via console: CallQuestFunction OAG_ControllerQuest PurgeModData

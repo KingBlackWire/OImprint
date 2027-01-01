@@ -80,7 +80,8 @@ $scripts = @(
     "OAG_Chatter.psc",
     "OAG_MoodEffectScript.psc",
     "OAG_Controller.psc",
-    "OAG_PlayerAlias.psc"
+    "OAG_PlayerAlias.psc",
+    "OAG_MCM.psc"
 )
 
 Write-Host "Compiling OAfterglow Papyrus scripts..." -ForegroundColor Cyan
@@ -108,6 +109,10 @@ if ($Package) {
 
     Copy-Item (Join-Path $OutDir "OAG_*.pex") (Join-Path $stage "Scripts\")
     Copy-Item (Join-Path $SourceDir "OAG_*.psc") (Join-Path $stage "Source\Scripts\")
+    $mcmDir = Join-Path $RepoRoot "Data\MCM"
+    if (Test-Path $mcmDir) {
+        Copy-Item -Recurse $mcmDir (Join-Path $stage "MCM")
+    }
 
     $espPath = Join-Path $RepoRoot "Data\OAfterglow.esp"
     if (Test-Path $espPath) {

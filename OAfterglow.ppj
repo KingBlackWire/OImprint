@@ -17,5 +17,6 @@
         <Script>OAG_MoodEffectScript.psc</Script>
         <Script>OAG_PlayerAlias.psc</Script>
         <Script>OAG_Controller.psc</Script>
+        <Script>OAG_MCM.psc</Script>
     </Scripts>
 </PapyrusProject>
