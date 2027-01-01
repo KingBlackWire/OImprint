@@ -34,15 +34,16 @@ jobs:
           if (-not $ver) { $ver = "v0.1.0" }
           "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
-      - name: Setup .NET 8 SDK
+      - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Build ESL-flagged OAfterglow.esp with Mutagen
         shell: pwsh
         run: |
           dotnet run --project tools/EspBuilder/OAfterglowEspBuilder.csproj -- Data/OAfterglow.esp
+          if ($LASTEXITCODE -ne 0) { throw "EspBuilder failed with exit code $LASTEXITCODE" }
           if (-not (Test-Path Data/OAfterglow.esp)) {
             throw "OAfterglow.esp was not generated!"
           }
